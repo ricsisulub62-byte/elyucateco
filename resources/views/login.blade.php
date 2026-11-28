@@ -97,7 +97,7 @@
                 </a>
             </div>
 
-            <!-- Botón Enviar -->
+           
             <button
                 type="submit"
                 class="w-full py-3 px-4 bg-[#1b5e20] hover:bg-[#144317] active:scale-[0.99] text-white font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-2"
@@ -106,17 +106,17 @@
                 <span>{{ $textos['login_btn_submit'] ?? 'Iniciar Sesión' }}</span>
             </button>
 
-            <!-- Mensaje de alerta -->
+          
             <div id="alerta" class="hidden rounded-lg px-4 py-3 text-sm text-center font-medium"></div>
         </form>
 
-        <!-- Pie de tarjeta -->
-        <div class="bg-[#f4f1ea] px-8 py-4 text-center text-sm text-gray-600 border-t border-[#e8e3d9]">
-            {{ $textos['login_sin_cuenta'] ?? '¿Aún no tienes cuenta?' }}
-            <a href="#" class="font-bold text-[#1b5e20] hover:underline ml-1">
-                {{ $textos['login_registro_link'] ?? 'Regístrate aquí' }}
-            </a>
-        </div>
+       
+       <div class="bg-[#f4f1ea] px-8 py-4 text-center text-sm text-gray-600 border-t border-[#e8e3d9]">
+    {{ $textos['login_sin_cuenta'] ?? '¿Aún no tienes cuenta?' }}
+    <a href="{{ route('registro') }}" class="font-bold text-[#1b5e20] hover:underline ml-1">
+        {{ $textos['login_registro_link'] ?? 'Regístrate aquí' }}
+    </a>
+</div>
 
     </div>
 </div>
