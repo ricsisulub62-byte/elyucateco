@@ -14,7 +14,6 @@
 <div class="min-h-[75vh] flex items-center justify-center bg-gradient-to-br from-[#f7f5ef] via-[#fdfbf7] to-[#eef5ee] py-12 px-4 sm:px-6 lg:px-8">
     <div class="w-full max-w-md bg-[#fdfbf7] rounded-2xl registro-card-shadow border-t-4 border-[#d32f2f] overflow-hidden">
         
-    
         <div class="px-8 pt-8 pb-4 text-center">
             <span class="inline-block bg-[#d32f2f] text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-3">
                 <i class="fa-solid fa-pepper-hot mr-1"></i> {{ $textos['registro_badge'] ?? 'El Rey del Sabor' }}
@@ -27,11 +26,11 @@
             </p>
         </div>
 
-   
         <form id="formRegistro" class="px-8 pb-8 space-y-4" method="POST" action="{{ route('registro.store') }}">
             @csrf
 
-        
+            <x-alert.status type="success" title="¡Listo!" />
+
             <div>
                 <label for="name" class="block text-sm font-semibold text-gray-800 mb-1.5">
                     {{ $textos['registro_lbl_nombre'] ?? 'Nombre completo' }}
@@ -52,7 +51,6 @@
                 </div>
             </div>
 
-          
             <div>
                 <label for="email" class="block text-sm font-semibold text-gray-800 mb-1.5">
                     {{ $textos['registro_lbl_correo'] ?? 'Correo electrónico' }}
@@ -73,7 +71,6 @@
                 </div>
             </div>
 
-          
             <div>
                 <label for="password" class="block text-sm font-semibold text-gray-800 mb-1.5">
                     {{ $textos['registro_lbl_password'] ?? 'Contraseña' }}
@@ -101,7 +98,6 @@
                 </div>
             </div>
 
-          
             <div>
                 <label for="password_confirmation" class="block text-sm font-semibold text-gray-800 mb-1.5">
                     {{ $textos['registro_lbl_confirmar'] ?? 'Confirmar contraseña' }}
@@ -121,7 +117,6 @@
                 </div>
             </div>
 
-           
             @if($errors->any())
                 <div class="rounded-lg bg-red-100 text-red-700 border border-red-200 px-4 py-3 text-sm">
                     <ul class="list-disc list-inside space-y-1">
@@ -132,7 +127,6 @@
                 </div>
             @endif
 
-          
             <button
                 type="submit"
                 class="w-full py-3 px-4 bg-[#1b5e20] hover:bg-[#144317] active:scale-[0.99] text-white font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-2 mt-2"

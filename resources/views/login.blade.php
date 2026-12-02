@@ -13,8 +13,7 @@
 @section('content')
 <div class="min-h-[75vh] flex items-center justify-center bg-gradient-to-br from-[#f7f5ef] via-[#fdfbf7] to-[#eef5ee] py-12 px-4 sm:px-6 lg:px-8">
     <div class="w-full max-w-md bg-[#fdfbf7] rounded-2xl login-card-shadow border-t-4 border-[#d32f2f] overflow-hidden">
-        
-      
+
         <div class="px-8 pt-8 pb-4 text-center">
             <span class="inline-block bg-[#d32f2f] text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-3">
                 <i class="fa-solid fa-pepper-hot mr-1"></i> {{ $textos['login_badge'] ?? 'El Rey del Sabor' }}
@@ -27,9 +26,14 @@
             </p>
         </div>
 
-        <!-- Formulario -->
-        <form id="formLogin" class="px-8 pb-8 space-y-5" method="POST" action="#">
+        <!-- Formulario conectado a HomeController@login -->
+        <form id="formLogin" class="px-8 pb-8 space-y-5" method="POST" action="{{ route('login.submit') }}">
             @csrf
+            <!-- Campo oculto donde se guardará el token de reCAPTCHA v3 -->
+            <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response">
+
+            <!-- Alerta de éxito (desde RegistroController o HomeController) -->
+            <x-alert.status type="success" title="¡Listo!" class="text-center" />
 
             <!-- Usuario o Correo -->
             <div>
@@ -87,6 +91,7 @@
                         type="checkbox"
                         id="recordar"
                         name="recordar"
+                        {{ old('recordar') ? 'checked' : '' }}
                         class="rounded border-gray-300 text-[#1b5e20] focus:ring-[#1b5e20]"
                     >
                     <span>{{ $textos['login_recordarme'] ?? 'Recordarme' }}</span>
@@ -97,7 +102,6 @@
                 </a>
             </div>
 
-           
             <button
                 type="submit"
                 class="w-full py-3 px-4 bg-[#1b5e20] hover:bg-[#144317] active:scale-[0.99] text-white font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-2"
@@ -106,30 +110,37 @@
                 <span>{{ $textos['login_btn_submit'] ?? 'Iniciar Sesión' }}</span>
             </button>
 
-          
-            <div id="alerta" class="hidden rounded-lg px-4 py-3 text-sm text-center font-medium"></div>
+            <!-- Mensajes de error -->
+            @if (session('error'))
+                <x-alert.status type="danger" class="text-center">{{ session('error') }}</x-alert.status>
+            @endif
+
+            @if ($errors->any())
+                <x-alert.status type="danger" class="text-center">{{ $errors->first() }}</x-alert.status>
+            @endif
         </form>
 
-       
-       <div class="bg-[#f4f1ea] px-8 py-4 text-center text-sm text-gray-600 border-t border-[#e8e3d9]">
-    {{ $textos['login_sin_cuenta'] ?? '¿Aún no tienes cuenta?' }}
-    <a href="{{ route('registro') }}" class="font-bold text-[#1b5e20] hover:underline ml-1">
-        {{ $textos['login_registro_link'] ?? 'Regístrate aquí' }}
-    </a>
-</div>
+        <div class="bg-[#f4f1ea] px-8 py-4 text-center text-sm text-gray-600 border-t border-[#e8e3d9]">
+            {{ $textos['login_sin_cuenta'] ?? '¿Aún no tienes cuenta?' }}
+            <a href="{{ route('registro') }}" class="font-bold text-[#1b5e20] hover:underline ml-1">
+                {{ $textos['login_registro_link'] ?? 'Regístrate aquí' }}
+            </a>
+        </div>
 
     </div>
 </div>
 @endsection
 
 @push('scripts')
+<!-- Script de Google reCAPTCHA v3 -->
+<script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const toggleBtn = document.getElementById('togglePassword');
         const passwordInput = document.getElementById('password');
         const iconoPassword = document.getElementById('iconoPassword');
         const formLogin = document.getElementById('formLogin');
-        const alerta = document.getElementById('alerta');
+        const recaptchaInput = document.getElementById('g-recaptcha-response');
 
         if (toggleBtn && passwordInput) {
             toggleBtn.addEventListener('click', function () {
@@ -140,22 +151,21 @@
             });
         }
 
-        if (formLogin && alerta) {
+        if (formLogin && recaptchaInput) {
             formLogin.addEventListener('submit', function (e) {
                 e.preventDefault();
 
-                const usuario = document.getElementById('usuario').value.trim();
-                const password = passwordInput.value.trim();
-
-                alerta.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'border', 'border-red-200', 'bg-green-100', 'text-green-800', 'border-green-200');
-
-                if (usuario === 'admin@elyucateco.com' && password === 'habanero123') {
-                    alerta.classList.add('bg-green-100', 'text-green-800', 'border', 'border-green-200');
-                    alerta.textContent = @json($textos['login_alerta_exito'] ?? '¡Bienvenido a El Yucateco! Acceso correcto.');
-                } else {
-                    alerta.classList.add('bg-red-100', 'text-red-700', 'border', 'border-red-200');
-                    alerta.textContent = @json($textos['login_alerta_error'] ?? 'Credenciales incorrectas. Prueba con admin@elyucateco.com / habanero123.');
+                if (typeof grecaptcha === 'undefined') {
+                    formLogin.submit();
+                    return;
                 }
+
+                grecaptcha.ready(function () {
+                    grecaptcha.execute('{{ config('services.recaptcha.site_key') }}', { action: 'login' }).then(function (token) {
+                        recaptchaInput.value = token;
+                        formLogin.submit();
+                    });
+                });
             });
         }
     });
