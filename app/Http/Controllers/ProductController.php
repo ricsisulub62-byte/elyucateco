@@ -2,30 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Product;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with('imagen')
-            ->where('is_active', 1)
-            ->where('stock', '>', 0);
+        $query = Product::with('image')
+            ->where('activo', 1)
+            ->where('existencia', '>', 0);
 
-        if ($request->filled('categoria')) {
-            $query->whereIn('category', $request->categoria);
+        if ($request->filled('category')) {
+            $query->whereIn('categoria', $request->input('category', []));
         }
 
-        if ($request->filled('precio')) {
+        if ($request->filled('price')) {
             $query->where(function ($q) use ($request) {
-                foreach ($request->precio as $rango) {
-                    if ($rango == '0-50') {
-                        $q->orWhere('price', '<', 50);
-                    } elseif ($rango == '50-200') {
-                        $q->orWhereBetween('price', [50, 200]);
-                    } elseif ($rango == '200-plus') {
-                        $q->orWhere('price', '>', 200);
+                foreach ($request->input('price', []) as $range) {
+                    if ($range == '0-50') {
+                        $q->orWhere('precio', '<', 50);
+                    } elseif ($range == '50-200') {
+                        $q->orWhereBetween('precio', [50, 200]);
+                    } elseif ($range == '200-plus') {
+                        $q->orWhere('precio', '>', 200);
                     }
                 }
             });
@@ -33,35 +33,34 @@ class ProductController extends Controller
 
         if ($request->filled('ml')) {
             $query->where(function ($q) use ($request) {
-                foreach ($request->ml as $mililitros) {
-                    $q->orWhere('description', 'LIKE', '%' . $mililitros . 'ml%')
-                      ->orWhere('description', 'LIKE', '%' . $mililitros . ' ml%')
-                      ->orWhere('name', 'LIKE', '%' . $mililitros . 'ml%');
+                foreach ($request->input('ml', []) as $milliliters) {
+                    $q->orWhere('descripcion', 'LIKE', '%' . $milliliters . 'ml%')
+                      ->orWhere('descripcion', 'LIKE', '%' . $milliliters . ' ml%')
+                      ->orWhere('nombre', 'LIKE', '%' . $milliliters . 'ml%');
                 }
             });
         }
 
-        $productos = $query->get();
+        $products = $query->get();
 
-        return view('tienda', compact('productos'));
+        return view('store', compact('products'));
     }
 
     public function home()
     {
-        // Obtiene los productos activos con su imagen para mostrarlos en el carrusel del home
-        $productos = Product::with('imagen')
-            ->where('is_active', 1)
+        $products = Product::with('image')
+            ->where('activo', 1)
             ->take(10)
             ->get();
 
-        return view('elyucateco', compact('productos'));
+        return view('elyucateco', compact('products'));
     }
 
-    public function destacados(int $limite = 10)
+    public function featured(int $limit = 10)
     {
-        return Product::with('imagen')
-            ->where('is_active', 1)
-            ->take($limite)
+        return Product::with('image')
+            ->where('activo', 1)
+            ->take($limit)
             ->get();
     }
 }

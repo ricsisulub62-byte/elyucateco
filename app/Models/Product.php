@@ -2,37 +2,41 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
     use HasFactory;
 
-    protected $table = 'products';
+    protected $table = 'productos';
+
+    const CREATED_AT = 'creado_en';
+    const UPDATED_AT = 'actualizado_en';
 
     protected $fillable = [
-        'name',
+        'nombre',
         'slug',
-        'description',
-        'price',
-        'stock',
-        'category',
-        'idimagen',
-        'is_active'
+        'descripcion',
+        'precio',
+        'existencia',
+        'categoria',
+        'Idimagen',
+        'activo',
     ];
 
     protected function casts(): array
     {
         return [
-            'created_at' => 'datetime:d-m-Y',
-            'price' => 'decimal:2',
-            'is_active' => 'boolean'
+            'creado_en'      => 'datetime:d-m-Y',
+            'actualizado_en' => 'datetime:d-m-Y',
+            'precio'         => 'decimal:2',
+            'activo'         => 'boolean',
         ];
     }
 
-    public function imagen()
-{
-    return $this->belongsTo(Imagen::class, 'Idimagen', 'Id');
-}
+    public function image()
+    {
+        return $this->belongsTo(Image::class, 'Idimagen', 'Id');
+    }
 }

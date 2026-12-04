@@ -11,6 +11,13 @@
 @endpush
 
 @section('content')
+@php
+    $usuarioRecordado = $recordarUsuario
+        ?? request()->cookie('ultimo_usuario_login', request()->cookie('login_usuario_intento', ''));
+    $recordarMarcado = old('recordar')
+        || (request()->isMethod('get') && empty(old()) && request()->hasCookie('ultimo_usuario_login'));
+@endphp
+
 <div class="min-h-[75vh] flex items-center justify-center bg-gradient-to-br from-[#f7f5ef] via-[#fdfbf7] to-[#eef5ee] py-12 px-4 sm:px-6 lg:px-8">
     <div class="w-full max-w-md bg-[#fdfbf7] rounded-2xl login-card-shadow border-t-4 border-[#d32f2f] overflow-hidden">
 
@@ -48,7 +55,7 @@
                         type="text"
                         id="usuario"
                         name="usuario"
-                        value="{{ old('usuario') }}"
+                        value="{{ old('usuario', $usuarioRecordado) }}"
                         placeholder="{{ $textos['login_ph_usuario'] ?? 'ej. admin@elyucateco.com' }}"
                         required
                         class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#1b5e20] focus:ring-2 focus:ring-[#1b5e20]/20 transition"
@@ -91,7 +98,7 @@
                         type="checkbox"
                         id="recordar"
                         name="recordar"
-                        {{ old('recordar') ? 'checked' : '' }}
+                        {{ $recordarMarcado ? 'checked' : '' }}
                         class="rounded border-gray-300 text-[#1b5e20] focus:ring-[#1b5e20]"
                     >
                     <span>{{ $textos['login_recordarme'] ?? 'Recordarme' }}</span>

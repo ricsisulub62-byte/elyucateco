@@ -6,7 +6,7 @@
 <div class="min-h-[75vh] bg-[#fdfbf7] py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-6xl mx-auto">
         
-  
+        <!-- Header -->
         <div class="flex items-center justify-between border-b border-gray-200 pb-5 mb-8">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1b5e20] tracking-tight">
@@ -23,10 +23,10 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             
-
+            <!-- Cart items list -->
             <div class="lg:col-span-8 space-y-4">
                 
-              
+                <!-- Item 1 -->
                 <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col sm:flex-row items-center gap-4">
                     <img src="{{ asset('Imagenes/Logo/logo.png') }}"
                          alt="{{ $textos['carrito_item1_alt'] ?? 'Salsa Habanera Verde' }}"
@@ -50,7 +50,6 @@
                         <button type="button" class="text-gray-600 hover:text-[#1b5e20] font-bold px-2">+</button>
                     </div>
 
-                 
                     <div class="flex items-center gap-4">
                         <span class="font-extrabold text-gray-900">
                             {{ $textos['carrito_item1_subtotal'] ?? '$90.00' }}
@@ -63,7 +62,7 @@
                     </div>
                 </div>
 
-               
+                <!-- Item 2 -->
                 <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col sm:flex-row items-center gap-4">
                     <img src="{{ asset('Imagenes/Logo/logo.png') }}"
                          alt="{{ $textos['carrito_item2_alt'] ?? 'Salsa Kutbil-Ik' }}"
@@ -101,7 +100,7 @@
 
             </div>
 
-        
+            <!-- Order summary -->
             <div class="lg:col-span-4">
                 <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-[#ea580c] sticky top-28">
                     <h2 class="text-lg font-extrabold text-gray-900 mb-4">

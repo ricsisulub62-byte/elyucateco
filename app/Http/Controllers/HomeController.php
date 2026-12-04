@@ -12,76 +12,109 @@ use Illuminate\Support\Facades\Http;
 class HomeController extends Controller
 {
     public function index(ProductController $productController)
+{
+    $products  = $productController->featured(10);
+    $productos = $products;
+
+    $banner  = DB::table('imagenes')->where('Ruta', 'Banner/banner.jpg')->first();
+    $typical = DB::table('imagenes')->where('Ruta', 'Body/tipico.jpeg')->first();
+    $tipico  = $typical;
+
+    $tacos   = DB::table('imagenes')->where('Ruta', 'Recetas/tacos.jpeg')->first();
+    $garlic  = DB::table('imagenes')->where('Ruta', 'Recetas/ajo.jpeg')->first();
+    $ajo     = $garlic;
+
+    $chicken = DB::table('imagenes')->where('Ruta', 'Recetas/pollo.jpeg')->first();
+    $pollo   = $chicken;
+
+    return view('elyucateco', compact(
+        'products',
+        'productos',
+        'banner',
+        'typical',
+        'tipico',
+        'tacos',
+        'garlic',
+        'ajo',
+        'chicken',
+        'pollo'
+    ));
+}
+
+    public function showLogin(Request $request)
     {
-        $productos = $productController->destacados(10);
+        $rememberedUser = $request->cookie(
+            'last_login_user',
+            $request->cookie('login_user_attempt', '')
+        );
 
-        $banner = DB::table('Image')->where('Ruta', 'Banner/banner.jpg')->first();
-        $tipico = DB::table('Image')->where('Ruta', 'Body/tipico.jpeg')->first();
-        $tacos  = DB::table('Image')->where('Ruta', 'Recetas/tacos.jpeg')->first();
-        $ajo    = DB::table('Image')->where('Ruta', 'Recetas/ajo.jpeg')->first();
-        $pollo  = DB::table('Image')->where('Ruta', 'Recetas/pollo.jpeg')->first();
-
-        return view('elyucateco', compact(
-            'productos',
-            'banner',
-            'tipico',
-            'tacos',
-            'ajo',
-            'pollo'
-        ));
+        return view('login', compact('rememberedUser'));
     }
 
     public function login(Request $request)
     {
         $request->validate([
-            'usuario' => ['required', 'string'],
-            'password' => ['required', 'string'],
+            'user'                 => ['required', 'string'],
+            'password'             => ['required', 'string'],
             'g-recaptcha-response' => ['required', 'string'],
         ]);
 
-        // 1. Verificación de Google reCAPTCHA v3
+        $userInput     = $request->input('user');
+        $passwordInput = $request->input('password');
+        $remember      = $request->boolean('remember');
+
+        // 1. Verify Google reCAPTCHA v3
         $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
-            'secret' => config('services.recaptcha.secret_key'),
+            'secret'   => config('services.recaptcha.secret_key'),
             'response' => $request->input('g-recaptcha-response'),
             'remoteip' => $request->ip(),
         ]);
 
-        $resultado = $response->json();
+        $result = $response->json();
 
-        if (! ($resultado['success'] ?? false) || ($resultado['score'] ?? 0) < 0.5) {
+        if (! ($result['success'] ?? false) || ($result['score'] ?? 0) < 0.5) {
             return back()
-                ->withInput($request->only('usuario', 'recordar'))
-                ->with('error', 'No se pudo verificar el reCAPTCHA v3. Inténtalo de nuevo.');
+                ->withInput($request->only('user', 'remember'))
+                ->with('error', 'No se pudo verificar el reCAPTCHA v3. Inténtalo de nuevo.')
+                ->withCookie(cookie('login_user_attempt', $userInput, 60));
         }
 
-        // 2. Buscar el usuario en dbo.users por correo o nombre
-        $usuarioInput = $request->input('usuario');
-        $passwordInput = $request->input('password');
-
-        $user = User::where('email', $usuarioInput)
-            ->orWhere('name', $usuarioInput)
+        // 2. Find user by email or name
+        $user = User::where('email', $userInput)
+            ->orWhere('name', $userInput)
             ->first();
 
-        // 3. Verificar contraseña cifrada con Hash::check
+        // 3. Verify encrypted password
         if ($user && Hash::check($passwordInput, $user->password)) {
-            Auth::login($user, $request->boolean('recordar'));
+            Auth::login($user, $remember);
             $request->session()->regenerate();
 
-            return redirect()
+            $responseRedirect = redirect()
                 ->intended(route('home'))
-                ->with('exito', '¡Bienvenido a El Yucateco, ' . $user->name . '!');
+                ->with('success', '¡Bienvenido a El Yucateco, ' . ($user->name ?? $user->nombre) . '!')
+                ->withoutCookie('login_user_attempt');
+
+            if ($remember) {
+                $responseRedirect->withCookie(cookie('last_login_user', $userInput, 10080));
+            } else {
+                $responseRedirect->withCookie(cookie('last_login_user', $userInput, 1440));
+            }
+
+            return $responseRedirect;
         }
 
         return back()
-            ->withInput($request->only('usuario', 'recordar'))
-            ->with('error', 'Credenciales incorrectas.');
+            ->withInput($request->only('user', 'remember'))
+            ->with('error', 'Credenciales incorrectas.')
+            ->withCookie(cookie('login_user_attempt', $userInput, 60));
     }
-    public function logout(Request $request)
-{
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
 
-    return redirect()->route('home');
-}
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
+    }
 }

@@ -7,6 +7,7 @@
 
 @section('content')
 
+<!-- Hero banner -->
 <section class="relative w-full min-h-[70vh] sm:h-screen overflow-hidden flex items-center justify-center">
     <video
         class="absolute inset-0 w-full h-full object-cover z-0"
@@ -32,14 +33,14 @@
     </div>
 </section>
 
-
+<!-- Section heading -->
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-8 sm:pb-12 text-center">
     <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-gray-900 tracking-tight">
         {{ $textos['recetas_encabezado'] ?? 'Nuestras recetas más destacadas' }}
     </h2>
 </div>
 
-
+<!-- Recipe cards -->
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-8 sm:space-y-12">
 
     <article class="bg-[#4d6658] rounded-3xl md:rounded-[2.5rem] p-6 sm:p-8 md:p-12 shadow-2xl">
@@ -66,7 +67,6 @@
         </div>
     </article>
 
-  
     <article class="bg-[#4d6658] rounded-3xl md:rounded-[2.5rem] p-6 sm:p-8 md:p-12 shadow-2xl">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
             <div class="md:col-span-5 flex justify-center">
@@ -91,7 +91,6 @@
         </div>
     </article>
 
-   
     <article class="bg-[#4d6658] rounded-3xl md:rounded-[2.5rem] p-6 sm:p-8 md:p-12 shadow-2xl">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
             <div class="md:col-span-5 flex justify-center">
@@ -116,7 +115,6 @@
         </div>
     </article>
 
-  
     <article class="bg-[#4d6658] rounded-3xl md:rounded-[2.5rem] p-6 sm:p-8 md:p-12 shadow-2xl">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
             <div class="md:col-span-5 flex justify-center">

@@ -1,72 +1,42 @@
-@props(['producto'])
+@props(['product'])
 
 @php
-    $rutaImagen = $producto->imagen->Ruta ?? 'Logo/logo.png';
-    $stockTexto = str_replace(
-        ':stock',
-        $producto->stock ?? 0,
-        $textos['card_stock_disponible'] ?? 'Stock disponible: :stock'
-    );
+    $rutaImagen = $product->image->Ruta ?? 'Logo/logo.png';
+    $urlImagen  = asset(config('constant.ruta_imagen') . ltrim($rutaImagen, '/'));
+    $stock      = $product->existencia ?? 0;
 @endphp
 
-<div class="item-producto bg-white rounded-2xl p-4 shadow-sm hover:shadow-lg border border-gray-100 flex flex-col justify-between transition-all duration-300 h-full">
-    <div>
-       
-        @if(!empty($producto->category))
-            <div class="flex justify-between items-center mb-2">
-                <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#1b5e20]">
-                    {{ $producto->category }}
-                </span>
-            </div>
-        @endif
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 flex flex-col items-center text-center w-full h-full">
 
-    
-        <div class="relative flex justify-center items-center h-44 sm:h-52 mb-3 sm:mb-4">
-            <img src="{{ asset(config('constant.ruta_imagen') . ltrim($rutaImagen, '/')) }}" 
-                 class="h-36 sm:h-44 w-auto max-w-full object-contain drop-shadow transition hover:scale-105 duration-300" 
-                 alt="{{ $producto->name }}">
-        </div>
-
-      
-        <h3 class="font-black text-gray-900 text-sm uppercase leading-snug mb-1 min-h-[2.5rem] line-clamp-2">
-            {{ $producto->name }}
-        </h3>
-        <p class="text-xs text-gray-500 line-clamp-2 mb-3">
-            {{ $producto->description }}
-        </p>
+    <div class="h-48 w-full flex items-center justify-center p-2 mb-4 bg-gray-50 rounded-xl overflow-hidden">
+        <img src="{{ $urlImagen }}" alt="{{ $product->nombre }}" class="max-h-full max-w-full object-contain">
     </div>
 
-    <div>
-      
-        <div class="flex items-baseline gap-2 mb-2">
-            <span class="text-base sm:text-lg font-black text-red-600">
-                ${{ number_format((float) $producto->price, 2) }}
-            </span>
-        </div>
+    <h3 class="text-lg font-black text-gray-800 mb-2">{{ $product->nombre }}</h3>
 
-      
-        <p class="text-[11px] {{ $producto->stock <= 5 ? 'text-amber-600' : 'text-emerald-600' }} font-semibold mb-3 flex items-center gap-1">
-            <i class="fa-solid fa-boxes-stacked"></i>
-            <span>{{ $stockTexto }}</span>
-        </p>
+    <p class="text-gray-500 text-sm mb-2 flex-grow">{{ $product->descripcion }}</p>
 
-      
-        @auth
-            <form action="{{ route('carrito.agregar', $producto->id) }}" method="POST">
-                @csrf
-                <button type="submit"
-                        class="w-full bg-[#1b1928] hover:bg-black text-white font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-cart-shopping"></i> {{ $textos['card_btn_agregar_corto'] ?? 'Agregar' }}
-                </button>
-            </form>
-        @endauth
+    <p class="text-xs {{ $stock <= 5 ? 'text-amber-600' : 'text-emerald-600' }} font-semibold mb-2">
+        Stock disponible: {{ $stock }}
+    </p>
 
-        @guest
-            <a href="{{ route('login') }}"
-               style="background-color: #ea580c;"
-               class="w-full hover:bg-[#c2410c] text-white font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-bag-shopping"></i> {{ $textos['card_btn_comprar'] ?? 'Comprar' }}
-            </a>
-        @endguest
-    </div>
+    <p class="text-gray-900 text-base mb-3 font-bold">
+        ${{ number_format((float) $product->precio, 2) }}
+    </p>
+
+    @auth
+        <form action="{{ route('carrito.agregar', $product->getKey()) }}" method="POST" class="w-full">
+            @csrf
+            <button type="submit"
+                    class="w-full bg-[#1b1e2f] hover:bg-gray-800 text-white font-bold py-2.5 px-4 rounded-full shadow transition uppercase tracking-wider text-sm">
+                {{ $textos['card_btn_agregar'] ?? 'AGREGAR AL CARRITO' }}
+            </button>
+        </form>
+    @else
+        <a href="{{ route('login') }}"
+           class="block w-full bg-[#1b1e2f] hover:bg-gray-800 text-white font-bold py-2.5 px-4 rounded-full shadow transition uppercase tracking-wider text-sm">
+            {{ $textos['card_btn_comprar'] ?? 'COMPRAR' }}
+        </a>
+    @endauth
+
 </div>

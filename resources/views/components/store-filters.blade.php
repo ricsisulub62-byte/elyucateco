@@ -1,5 +1,5 @@
 <aside class="lg:col-span-1 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 h-fit lg:sticky lg:top-28">
-    <form method="GET" action="{{ route('tienda') }}" id="form-filtros" class="space-y-4 lg:space-y-6">
+    <form method="GET" action="{{ route('store') }}" id="filters-form" class="space-y-4 lg:space-y-6">
         
         <div class="flex justify-between items-center pb-3 border-b border-gray-100">
             <div class="flex items-center gap-3">
@@ -7,17 +7,17 @@
                     {{ $textos['filtro_titulo'] ?? 'Filtrar' }}
                 </h2>
                 <button type="button"
-                        onclick="document.getElementById('contenedor-filtros').classList.toggle('hidden')"
+                        onclick="document.getElementById('filters-container').classList.toggle('hidden')"
                         class="lg:hidden text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded-lg transition">
                     {{ $textos['filtro_toggle'] ?? 'Mostrar / Ocultar' }}
                 </button>
             </div>
-            <a href="{{ route('tienda') }}" class="text-xs font-bold text-red-600 hover:underline">
+            <a href="{{ route('store') }}" class="text-xs font-bold text-red-600 hover:underline">
                 {{ $textos['filtro_limpiar'] ?? 'Limpiar todo' }}
             </a>
         </div>
 
-        <div id="contenedor-filtros" class="{{ request()->hasAny(['categoria', 'precio', 'ml']) ? 'grid' : 'hidden' }} lg:grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-6">
+        <div id="filters-container" class="{{ request()->hasAny(['category', 'price', 'ml']) ? 'grid' : 'hidden' }} lg:grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-6">
             
             <div class="space-y-3">
                 <h3 class="text-xs font-black text-gray-800 uppercase tracking-wider">
@@ -25,26 +25,26 @@
                 </h3>
                 <div class="space-y-2 text-sm text-gray-600">
                     <label class="flex items-center gap-2 cursor-pointer hover:text-gray-900">
-                        <input type="checkbox" name="categoria[]" value="salsas" onchange="this.form.submit()" 
-                            {{ in_array('salsas', request('categoria', [])) ? 'checked' : '' }}
+                        <input type="checkbox" name="category[]" value="salsas" onchange="this.form.submit()" 
+                            {{ in_array('salsas', request('category', [])) ? 'checked' : '' }}
                             class="rounded border-gray-300 text-red-600 focus:ring-red-500">
                         <span>{{ $textos['filtro_cat_salsas'] ?? 'Salsas' }}</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer hover:text-gray-900">
-                        <input type="checkbox" name="categoria[]" value="paquetes" onchange="this.form.submit()" 
-                            {{ in_array('paquetes', request('categoria', [])) ? 'checked' : '' }}
+                        <input type="checkbox" name="category[]" value="paquetes" onchange="this.form.submit()" 
+                            {{ in_array('paquetes', request('category', [])) ? 'checked' : '' }}
                             class="rounded border-gray-300 text-red-600 focus:ring-red-500">
                         <span>{{ $textos['filtro_cat_paquetes'] ?? 'Paquetes' }}</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer hover:text-gray-900">
-                        <input type="checkbox" name="categoria[]" value="merch" onchange="this.form.submit()" 
-                            {{ in_array('merch', request('categoria', [])) ? 'checked' : '' }}
+                        <input type="checkbox" name="category[]" value="merch" onchange="this.form.submit()" 
+                            {{ in_array('merch', request('category', [])) ? 'checked' : '' }}
                             class="rounded border-gray-300 text-red-600 focus:ring-red-500">
                         <span>{{ $textos['filtro_cat_merch'] ?? 'Merch' }}</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer hover:text-gray-900">
-                        <input type="checkbox" name="categoria[]" value="condimentos" onchange="this.form.submit()" 
-                            {{ in_array('condimentos', request('categoria', [])) ? 'checked' : '' }}
+                        <input type="checkbox" name="category[]" value="condimentos" onchange="this.form.submit()" 
+                            {{ in_array('condimentos', request('category', [])) ? 'checked' : '' }}
                             class="rounded border-gray-300 text-red-600 focus:ring-red-500">
                         <span>{{ $textos['filtro_cat_condimentos'] ?? 'Condimentos' }}</span>
                     </label>
@@ -59,20 +59,20 @@
                 </h3>
                 <div class="space-y-2 text-sm text-gray-600">
                     <label class="flex items-center gap-2 cursor-pointer hover:text-gray-900">
-                        <input type="checkbox" name="precio[]" value="0-50" onchange="this.form.submit()" 
-                            {{ in_array('0-50', request('precio', [])) ? 'checked' : '' }}
+                        <input type="checkbox" name="price[]" value="0-50" onchange="this.form.submit()" 
+                            {{ in_array('0-50', request('price', [])) ? 'checked' : '' }}
                             class="rounded border-gray-300 text-red-600 focus:ring-red-500">
                         <span>{{ $textos['filtro_precio_0_50'] ?? 'Menos de $50' }}</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer hover:text-gray-900">
-                        <input type="checkbox" name="precio[]" value="50-200" onchange="this.form.submit()" 
-                            {{ in_array('50-200', request('precio', [])) ? 'checked' : '' }}
+                        <input type="checkbox" name="price[]" value="50-200" onchange="this.form.submit()" 
+                            {{ in_array('50-200', request('price', [])) ? 'checked' : '' }}
                             class="rounded border-gray-300 text-red-600 focus:ring-red-500">
                         <span>{{ $textos['filtro_precio_50_200'] ?? '$50 - $200' }}</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer hover:text-gray-900">
-                        <input type="checkbox" name="precio[]" value="200-plus" onchange="this.form.submit()" 
-                            {{ in_array('200-plus', request('precio', [])) ? 'checked' : '' }}
+                        <input type="checkbox" name="price[]" value="200-plus" onchange="this.form.submit()" 
+                            {{ in_array('200-plus', request('price', [])) ? 'checked' : '' }}
                             class="rounded border-gray-300 text-red-600 focus:ring-red-500">
                         <span>{{ $textos['filtro_precio_200_plus'] ?? 'Más de $200 (Merch/Kits)' }}</span>
                     </label>

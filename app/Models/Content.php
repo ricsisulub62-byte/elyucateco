@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Texto extends Model
+class Content extends Model
 {
     use HasFactory;
 
@@ -27,12 +27,12 @@ class Texto extends Model
         ];
     }
 
-    public function obtenerListado()
+    public function getList()
     {
         return self::orderBy('seccion')->orderBy('id')->get();
     }
 
-    public function buscarId($id)
+    public function findById($id)
     {
         return self::find($id);
     }

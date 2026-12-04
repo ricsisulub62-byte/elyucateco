@@ -1,10 +1,10 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('titulopagina', 'Administrar Textos - El Yucateco')
+@section('title', 'Administrar Textos - El Yucateco')
 
 @push('css')
     <style>
-        .panel-yucateco {
+        .yucateco-panel {
             background: #fdfbf7;
             border-top: 4px solid #d32f2f;
         }
@@ -13,7 +13,7 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto my-10 px-4">
-    <div class="panel-yucateco rounded-2xl shadow-md p-6 sm:p-8">
+    <div class="yucateco-panel rounded-2xl shadow-md p-6 sm:p-8">
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-gray-200">
             <div>
@@ -28,12 +28,12 @@
                 </p>
             </div>
 
-            <form action="{{ route('textos.index') }}" method="GET" class="flex items-center gap-2">
-                <label for="seccion" class="text-sm font-bold text-gray-700 mb-0">Sección:</label>
-                <select name="seccion" id="seccion" onchange="this.form.submit()" class="form-control">
-                    <option value="todas" {{ $seccion === 'todas' ? 'selected' : '' }}>Todas</option>
-                    @foreach($secciones as $sec)
-                        <option value="{{ $sec }}" {{ $seccion === $sec ? 'selected' : '' }}>
+            <form action="{{ route('content.index') }}" method="GET" class="flex items-center gap-2">
+                <label for="section" class="text-sm font-bold text-gray-700 mb-0">Sección:</label>
+                <select name="section" id="section" onchange="this.form.submit()" class="form-control">
+                    <option value="todas" {{ $section === 'todas' ? 'selected' : '' }}>Todas</option>
+                    @foreach($sections as $sec)
+                        <option value="{{ $sec }}" {{ $section === $sec ? 'selected' : '' }}>
                             {{ ucfirst($sec) }}
                         </option>
                     @endforeach
@@ -45,7 +45,7 @@
             <x-alert.status type="success" title="¡Listo!" />
         </div>
 
-        <form action="{{ route('textos.guardarTodos') }}" method="POST" class="mt-6">
+        <form action="{{ route('content.saveAll') }}" method="POST" class="mt-6">
             @csrf
             @method('PUT')
 
@@ -62,39 +62,39 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($listaTextos as $item)
-    <tr>
-        <td>{{ $item->id }}</td>
-        <td><code>{{ $item->clave }}</code></td>
-        <td>{{ $item->seccion }}</td>
-        <td>
-            <input
-                type="text"
-                name="valores[{{ $item->id }}]"
-                value="{{ old("valores.{$item->id}", $item->valor) }}"
-                class="form-control"
-            >
-        </td>
-        <td>
-            @if($item->activo)
-                <span class="badge badge-success">Activo</span>
-            @else
-                <span class="badge badge-secondary">Inactivo</span>
-            @endif
-        </td>
-        <td>
-            <a href="{{ route('textos.edit', $item->id) }}" class="btn btn-sm btn-primary">
-                Editar
-            </a>
-        </td>
-    </tr>
-@empty
-    <tr>
-        <td colspan="6" class="text-center text-muted py-4">
-            No hay textos registrados para esta sección.
-        </td>
-    </tr>
-@endforelse
+                        @forelse($contentList as $item)
+                            <tr>
+                                <td>{{ $item->id }}</td>
+                                <td><code>{{ $item->clave }}</code></td>
+                                <td>{{ $item->seccion }}</td>
+                                <td>
+                                    <input
+                                        type="text"
+                                        name="values[{{ $item->id }}]"
+                                        value="{{ old("values.{$item->id}", $item->valor) }}"
+                                        class="form-control"
+                                    >
+                                </td>
+                                <td>
+                                    @if($item->activo)
+                                        <span class="badge badge-success">Activo</span>
+                                    @else
+                                        <span class="badge badge-secondary">Inactivo</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <a href="{{ route('content.edit', $item->id) }}" class="btn btn-sm btn-primary">
+                                        Editar
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    No hay textos registrados para esta sección.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
